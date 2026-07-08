@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outbound Call Dashboard – St. Mary's College of Nursing</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --primary: #6c63ff;
+  --primary-dark: #4c44c9;
+  --accent: #ff6584;
+  --bg: #0d0d0f;
+  --surface: #16161a;
+  --surface2: #1e1e24;
+  --border: #2a2a35;
+  --text: #e8e8f0;
+  --text-muted: #7a7a92;
+  --green: #22c55e;
+  --red: #ef4444;
+  --orange: #f59e0b;
+  --blue: #3b82f6;
+  --radius: 10px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+/* ── Header ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-logo {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: grid; place-items: center;
+  font-size: 20px;
+}
+.brand-text h1 { font-size: 15px; font-weight: 700; }
+.brand-text p  { font-size: 11px; color: var(--text-muted); }
+
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.badge {
+  padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  background: rgba(108,99,255,0.15); color: var(--primary);
+  border: 1px solid rgba(108,99,255,0.3);
+}
+#ws-indicator {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--text-muted);
+  transition: background 0.3s;
+}
+#ws-indicator.connected  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+#ws-indicator.connecting { background: var(--orange); }
+
+/* ── Layout ── */
+.layout {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 20px;
+  padding: 24px 28px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.card-title {
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .icon { font-size: 16px; }
+
+/* ── Form ── */
+label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 5px; }
+input, textarea, select {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); border-radius: 7px; padding: 9px 12px;
+  font-size: 13px; font-family: inherit;
+  outline: none; transition: border-color 0.2s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+.form-group { margin-bottom: 13px; }
+input::placeholder { color: var(--text-muted); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 18px; border-radius: 8px; border: none;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.btn-primary {
+  background: var(--primary); color: #fff;
+  width: 100%; margin-top: 4px;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-danger  { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.btn-danger:hover { background: rgba(239,68,68,0.25); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: 9px; margin-bottom: 16px; }
+.tab {
+  flex: 1; padding: 8px; border-radius: 7px; border: none;
+  background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+  transition: all 0.2s;
+}
+.tab.active { background: var(--primary); color: #fff; }
+
+/* ── Upload zone ── */
+.upload-zone {
+  border: 2px dashed var(--border); border-radius: 9px;
+  padding: 28px; text-align: center; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  margin-bottom: 12px;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--primary); background: rgba(108,99,255,0.05);
+}
+.upload-zone p { font-size: 13px; color: var(--text-muted); }
+.upload-zone .upload-icon { font-size: 28px; margin-bottom: 8px; }
+#csv-file-input { display: none; }
+#csv-filename { font-size: 11px; color: var(--primary); margin-top: 6px; }
+
+/* ── Stats bar ── */
+.stats-bar {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px;
+}
+.stat-value { font-size: 24px; font-weight: 700; }
+.stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.stat-card.green .stat-value { color: var(--green); }
+.stat-card.red   .stat-value { color: var(--red); }
+.stat-card.orange .stat-value { color: var(--orange); }
+.stat-card.blue   .stat-value { color: var(--blue); }
+
+/* ── Call table ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; padding: 10px 14px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  color: var(--text-muted); letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 11px 14px; border-bottom: 1px solid rgba(42,42,53,0.5);
+  color: var(--text); max-width: 200px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+tr:hover td { background: rgba(108,99,255,0.04); }
+
+.status-pill {
+  display: inline-block; padding: 3px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+}
+.s-queued    { background: rgba(245,158,11,0.12); color: var(--orange); }
+.s-initiated { background: rgba(59,130,246,0.12); color: var(--blue); }
+.s-completed { background: rgba(34,197,94,0.12);  color: var(--green); }
+.s-failed    { background: rgba(239,68,68,0.12);  color: var(--red); }
+
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 12px 18px;
+  font-size: 13px; z-index: 999;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s;
+  max-width: 340px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.success { border-color: rgba(34,197,94,0.4); color: var(--green); }
+#toast.error   { border-color: rgba(239,68,68,0.4);  color: var(--red); }
+#toast.info    { border-color: rgba(108,99,255,0.4); color: var(--primary); }
+
+/* ── Config banner ── */
+#config-banner {
+  background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3);
+  border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--orange);
+  margin-bottom: 16px; display: none;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center; padding: 48px 24px;
+  color: var(--text-muted); font-size: 13px;
+}
+.empty-state .icon { font-size: 36px; margin-bottom: 10px; }
+
+/* ── Delay slider ── */
+.slider-row { display: flex; align-items: center; gap: 10px; }
+input[type=range] {
+  flex: 1; padding: 0; background: transparent; border: none;
+  accent-color: var(--primary);
+}
+.slider-val { min-width: 40px; text-align: right; font-size: 13px; color: var(--primary); font-weight: 700; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="brand">
+    <div class="brand-logo">📞</div>
+    <div class="brand-text">
+      <h1>आउटबाउंड कॉल डैशबोर्ड</h1>
+      <p>St. Mary's College of Nursing, Lucknow · Anaya AI Agent</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <a href="/" style="font-size:12px;color:var(--text-muted);text-decoration:none;">← WebRTC</a>
+    <span class="badge" id="active-count">0 Active</span>
+    <div id="ws-indicator" title="Live connection status"></div>
+  </div>
+</header>
+
+<!-- Main layout -->
+<div class="layout">
+
+  <!-- LEFT PANEL: Call Controls -->
+  <div class="left-panel">
+
+    <!-- Config banner -->
+    <div id="config-banner">
+      ⚠️ <strong>SMARTFLO_DID</strong> not set — add your DID number in <code>.env</code> before placing calls.
+    </div>
+
+    <!-- Tabs: Single / Batch / CSV -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('single')">📱 Single Call</button>
+      <button class="tab" onclick="switchTab('batch')">📋 Batch</button>
+      <button class="tab" onclick="switchTab('csv')">📄 CSV Upload</button>
+    </div>
+
+    <!-- Single call tab -->
+    <div id="tab-single">
+      <div class="card">
+        <div class="card-title"><span class="icon">📱</span> नया कॉल</div>
+
+        <div class="form-group">
+          <label>विद्यार्थी का नंबर *</label>
+          <input id="s-dest" type="tel" placeholder="91XXXXXXXXXX" maxlength="15">
+        </div>
+        <div class="form-group">
+          <label>DID नंबर (optional — overrides .env)</label>
+          <input id="s-agent" type="tel" placeholder="Auto (from .env SMARTFLO_DID)">
+        </div>
+        <div class="form-group">
+          <label>Campaign Name</label>
+          <input id="s-campaign" value="Admission Outreach 2025">
+        </div>
+        <div class="form-group">
+          <label>Note</label>
+          <input id="s-note" placeholder="Optional note about this call">
+        </div>
+        <button class="btn btn-primary" id="btn-single-call" onclick="placeSingleCall()">
+          📞 कॉल करें
+        </button>
+      </div>
+    </div>
+
+    <!-- Batch tab -->
+    <div id="tab-batch" style="display:none">
+      <div class="card">
+        <div class="card-title"><span class="icon">📋</span> Batch Calls</div>
+        <div id="batch-entries">
+          <!-- Rows added dynamically -->
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="addBatchRow()" style="width:100%;margin-bottom:12px;">
+          + Add Number
+        </button>
+        <div class="form-group">
+          <label>Campaign Name</label>
+          <input id="b-campaign" value="Admission Outreach 2025">
+        </div>
+        <div class="form-group">
+          <label>Delay between calls</label>
+          <div class="slider-row">
+            <input type="range" id="b-delay" min="5" max="120" value="30" oninput="updateDelayLabel()">
+            <span class="slider-val" id="delay-label">30s</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="placeBatchCalls()">
+          🚀 Start Batch Calls
+        </button>
+      </div>
+    </div>
+
+    <!-- CSV tab -->
+    <div id="tab-csv" style="display:none">
+      <div class="card">
+        <div class="card-title"><span class="icon">📄</span> CSV Upload</div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+          CSV में columns: <code>destination</code>, <code>name</code> (opt), <code>note</code> (opt)
+        </p>
+
+        <div class="upload-zone" id="upload-zone"
+             onclick="document.getElementById('csv-file-input').click()"
+             ondragover="onDragOver(event)"
+             ondragleave="onDragLeave(event)"
+             ondrop="onDrop(event)">
+          <div class="upload-icon">📂</div>
+          <p>Click to select CSV or drag & drop</p>
+          <div id="csv-filename"></div>
+        </div>
+        <input type="file" id="csv-file-input" accept=".csv" onchange="onFileSelected(event)">
+
+        <div class="form-group">
+          <label>Campaign Name</label>
+          <input id="c-campaign" value="Admission Outreach 2025">
+        </div>
+        <div class="form-group">
+          <label>Delay between calls</label>
+          <div class="slider-row">
+            <input type="range" id="c-delay" min="5" max="120" value="30" oninput="updateDelayLabelCSV()">
+            <span class="slider-val" id="delay-label-csv">30s</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-csv-upload" onclick="uploadCSV()" disabled>
+          🚀 Start CSV Campaign
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL: Live Status + History -->
+  <div class="right-panel">
+
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <div class="stat-card blue">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">Total Calls</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-value" id="stat-queued">0</div>
+        <div class="stat-label">Queued</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-value" id="stat-initiated">0</div>
+        <div class="stat-label">Initiated</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-value" id="stat-failed">0</div>
+        <div class="stat-label">Failed</div>
+      </div>
+    </div>
+
+    <!-- Call Table -->
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);">
+        <div class="card-title" style="margin:0"><span class="icon">📊</span> Call Log</div>
+        <button class="btn btn-ghost btn-sm" onclick="clearAll()">🗑 Clear</button>
+      </div>
+      <div class="table-wrap">
+        <table id="call-table">
+          <thead>
+            <tr>
+              <th>नंबर</th>
+              <th>नाम</th>
+              <th>Campaign</th>
+              <th>Status</th>
+              <th>Call ID</th>
+              <th>Time</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="call-tbody">
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="icon">📵</div>
+                  <p>अभी कोई कॉल नहीं। ऊपर नंबर डालकर कॉल शुरू करें।</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+const API = 'http://localhost:8010';
+let ws = null;
+let calls = {};   // id → call object
+let csvFile = null;
+
+// ── WebSocket ────────────────────────────────────────────────────────────────
+function connectWS() {
+  const ind = document.getElementById('ws-indicator');
+  ind.className = 'connecting';
+  try {
+    ws = new WebSocket(`ws://localhost:8010/ws/status`);
+    ws.onopen = () => {
+      ind.className = 'connected';
+    };
+    ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'init') {
+        calls = {};
+        (msg.calls || []).forEach(c => { calls[c.id] = c; });
+        renderTable();
+      } else if (msg.type === 'call_queued' || msg.type === 'call_updated') {
+        calls[msg.call.id] = msg.call;
+        renderTable();
+        if (msg.type === 'call_updated') {
+          if (msg.call.status === 'initiated') toast('कॉल शुरू हो गई: ' + msg.call.destination, 'success');
+          if (msg.call.status === 'failed') toast('कॉल फेल: ' + (msg.call.error || ''), 'error');
+        }
+      }
+    };
+    ws.onclose = () => {
+      ind.className = '';
+      setTimeout(connectWS, 3000);
+    };
+    ws.onerror = () => ws.close();
+  } catch(e) {
+    setTimeout(connectWS, 3000);
+  }
+}
+
+// ── Config check ─────────────────────────────────────────────────────────────
+async function checkConfig() {
+  try {
+    const r = await fetch(`${API}/api/outbound/config`);
+    const cfg = await r.json();
+    if (!cfg.did_configured) {
+      document.getElementById('config-banner').style.display = 'block';
+    }
+  } catch(e) {
+    toast('Server not reachable — make sure outbound server is running on port 8010', 'error');
+  }
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(name) {
+  ['single','batch','csv'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t === name ? '' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', ['single','batch','csv'][i] === name);
+  });
+  if (name === 'batch' && document.querySelectorAll('.batch-row').length === 0) {
+    addBatchRow(); addBatchRow();
+  }
+}
+
+// ── Single call ───────────────────────────────────────────────────────────────
+async function placeSingleCall() {
+  const dest = document.getElementById('s-dest').value.trim();
+  if (!dest) { toast('नंबर डालें', 'error'); return; }
+  const agent  = document.getElementById('s-agent').value.trim() || undefined;
+  const campaign = document.getElementById('s-campaign').value.trim() || 'Admission Outreach';
+  const note   = document.getElementById('s-note').value.trim() || undefined;
+
+  const btn = document.getElementById('btn-single-call');
+  btn.disabled = true; btn.textContent = '⏳ Calling...';
+  try {
+    const r = await fetch(`${API}/api/outbound/call`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ destination: dest, agent_number: agent, campaign, note }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || JSON.stringify(data));
+    calls[data.id] = data;
+    renderTable();
+    toast('कॉल queue हो गई', 'info');
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '📞 कॉल करें';
+  }
+}
+
+// ── Batch calls ───────────────────────────────────────────────────────────────
+function addBatchRow() {
+  const container = document.getElementById('batch-entries');
+  const id = Date.now();
+  const row = document.createElement('div');
+  row.className = 'batch-row';
+  row.style.cssText = 'display:flex;gap:8px;margin-bottom:8px;align-items:center;';
+  row.innerHTML = `
+    <input type="tel" placeholder="91XXXXXXXXXX" style="flex:2" data-field="dest">
+    <input type="text" placeholder="नाम" style="flex:1" data-field="name">
+    <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()" style="flex-shrink:0;">✕</button>
+  `;
+  container.appendChild(row);
+}
+
+function updateDelayLabel() {
+  const v = document.getElementById('b-delay').value;
+  document.getElementById('delay-label').textContent = v + 's';
+}
+
+async function placeBatchCalls() {
+  const rows = document.querySelectorAll('.batch-row');
+  const entries = [];
+  rows.forEach(row => {
+    const dest = row.querySelector('[data-field=dest]').value.trim();
+    const name = row.querySelector('[data-field=name]').value.trim();
+    if (dest) entries.push({ destination: dest, name: name || null });
+  });
+  if (!entries.length) { toast('कम से कम एक नंबर डालें', 'error'); return; }
+  const campaign = document.getElementById('b-campaign').value.trim();
+  const delay = parseFloat(document.getElementById('b-delay').value);
+
+  try {
+    const r = await fetch(`${API}/api/outbound/batch`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ entries, campaign, delay_seconds: delay }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || JSON.stringify(data));
+    (data.calls || []).forEach(c => { calls[c.id] = c; });
+    renderTable();
+    toast(`${data.queued} calls queued`, 'info');
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+  }
+}
+
+// ── CSV upload ────────────────────────────────────────────────────────────────
+function onDragOver(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('drag-over');
+}
+function onDragLeave(e) {
+  document.getElementById('upload-zone').classList.remove('drag-over');
+}
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) setCSVFile(file);
+}
+function onFileSelected(e) {
+  const file = e.target.files[0];
+  if (file) setCSVFile(file);
+}
+function setCSVFile(file) {
+  csvFile = file;
+  document.getElementById('csv-filename').textContent = '✓ ' + file.name;
+  document.getElementById('btn-csv-upload').disabled = false;
+}
+
+function updateDelayLabelCSV() {
+  const v = document.getElementById('c-delay').value;
+  document.getElementById('delay-label-csv').textContent = v + 's';
+}
+
+async function uploadCSV() {
+  if (!csvFile) { toast('CSV file select करें', 'error'); return; }
+  const campaign = document.getElementById('c-campaign').value.trim();
+  const delay = document.getElementById('c-delay').value;
+  const form = new FormData();
+  form.append('file', csvFile);
+
+  const url = `${API}/api/outbound/upload-csv?campaign=${encodeURIComponent(campaign)}&delay_seconds=${delay}`;
+  const btn = document.getElementById('btn-csv-upload');
+  btn.disabled = true; btn.textContent = '⏳ Uploading...';
+  try {
+    const r = await fetch(url, { method: 'POST', body: form });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || JSON.stringify(data));
+    (data.calls || []).forEach(c => { calls[c.id] = c; });
+    renderTable();
+    toast(`${data.queued} calls queued from CSV`, 'info');
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '🚀 Start CSV Campaign';
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function renderTable() {
+  const list = Object.values(calls).sort((a,b) => b.initiated_at > a.initiated_at ? 1 : -1);
+
+  let total=0, queued=0, initiated=0, failed=0;
+  list.forEach(c => {
+    total++;
+    if (c.status === 'queued')    queued++;
+    if (c.status === 'initiated') initiated++;
+    if (c.status === 'failed')    failed++;
+  });
+
+  document.getElementById('stat-total').textContent    = total;
+  document.getElementById('stat-queued').textContent   = queued;
+  document.getElementById('stat-initiated').textContent= initiated;
+  document.getElementById('stat-failed').textContent   = failed;
+  document.getElementById('active-count').textContent  = initiated + ' Active';
+
+  const tbody = document.getElementById('call-tbody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="icon">📵</div><p>अभी कोई कॉल नहीं।</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(c => `
+    <tr>
+      <td title="${c.destination}">${c.destination}</td>
+      <td>${c.name || '—'}</td>
+      <td>${c.campaign}</td>
+      <td><span class="status-pill s-${c.status}">${statusLabel(c.status)}</span></td>
+      <td title="${c.call_id || ''}">${c.call_id ? c.call_id.slice(0,12)+'…' : '—'}</td>
+      <td>${formatTime(c.initiated_at)}</td>
+      <td title="${c.error || c.note || ''}">${truncate(c.error || c.note || '', 20)}</td>
+    </tr>
+  `).join('');
+}
+
+function statusLabel(s) {
+  return { queued:'⏳ Queued', initiated:'📞 Initiated', completed:'✅ Done', failed:'❌ Failed' }[s] || s;
+}
+
+function formatTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleTimeString('hi-IN', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+
+function truncate(str, n) {
+  return str.length > n ? str.slice(0, n) + '…' : str;
+}
+
+function clearAll() {
+  calls = {};
+  renderTable();
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg, type='info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 4000);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+connectWS();
+checkConfig();
+renderTable();
+</script>
+</body>
+</html>

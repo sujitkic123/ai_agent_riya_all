@@ -1,0 +1,13 @@
+version: "3.9"
+
+services:
+  anaya-webrtc:
+    build: .
+    container_name: riya-webrtc-hindi_all
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8013:8013"
+    volumes:
+      - ./recordings:/app/recordings
